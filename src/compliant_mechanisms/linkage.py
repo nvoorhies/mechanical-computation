@@ -29,7 +29,7 @@ def create_segment(collection, begin, end, thickness):
 
 def euler_angles_from_vector(vector):
     new_x = vector / np.linalg.norm(vector)
-    new_z = np.array([0, 0, 1])
+    new_z = np.array([0, 0, -1])
     new_y = np.cross(new_z, new_x)
     rotation_matrix = np.array([new_x, new_y, new_z])
     rotation = R.from_matrix(rotation_matrix)
@@ -42,7 +42,17 @@ def create_linkage(collection, begin, end):
     mesh = bpy.data.meshes.new(f"{collection.name}_linkage")
     obj = bpy.data.objects.new(f"{collection.name}_linkage", mesh)
     collection.objects.link(obj)
-    
+
+    bpy.ops.mesh.primitive_cylinder_add(
+        radius=constants.FLEX_WIDTH / 2,
+        depth=constants.MECHANISM_HEIGHT,
+        location=(begin[0], begin[1], begin[2] + constants.MECHANISM_HEIGHT/2),
+        rotation=(0, 0, 0))    
+    bpy.ops.mesh.primitive_cylinder_add(
+        radius=constants.FLEX_WIDTH / 2,
+        depth=constants.MECHANISM_HEIGHT,
+        location=(end[0], end[1], end[2] + constants.MECHANISM_HEIGHT/2),
+        rotation=(0, 0, 0))    
 
     # A linkage consists of a flexible portion, a rigid portion, and another flexible portion
     # We assume that the printer bed is at Y=0 and we're printing on the bed

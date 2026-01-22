@@ -11,7 +11,8 @@ Make sure to add the parent directory of compliant_mechanisms to Python path:
 import sys
 sys.path.append('/home/claude')  # Adjust this path as needed
 
-from compliant_mechanisms import LinkageBuilder, MechanismAssembler
+from compliant_mechanisms.linkage_builder import LinkageBuilder
+from compliant_mechanisms.mechanism_assembler import MechanismAssembler
 from mathutils import Vector
 import bpy
 
@@ -248,3 +249,6 @@ if __name__ == "__main__":
     print(f"Name: {mechanism.name}")
     print(f"Vertices: {len(mechanism.data.vertices)}")
     print(f"Faces: {len(mechanism.data.polygons)}")
+
+    
+    bpy.ops.wm.save_as_mainfile(filepath="/tmp/example_mechanisms.blend")

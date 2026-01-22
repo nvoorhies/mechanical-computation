@@ -392,15 +392,73 @@ def generate_nand_gate():
     return collection
 
 # Generate and export
-gate_collection = generate_nand_gate()
+#gate_collection = generate_nand_gate()
 
 # Export to STL
-bpy.ops.wm.stl_export(
-    filepath="/tmp/compliant_nand_gate.stl",
-    export_selected_objects=True,
-    global_scale=1.0,
-    apply_modifiers=True
-)
+#bpy.ops.wm.stl_export(
+#    filepath="/tmp/compliant_nand_gate.stl",
+#    export_selected_objects=True,
+#    global_scale=1.0,
+#    apply_modifiers=True
+#)
+
+def fast_union_all(target_name="UnionResult"):
+    """
+    Fast union by joining first, then using remesh modifier.
+    Not as precise as boolean unions, but much faster for many objects.
+    """
+    mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == 'MESH']
+    
+    if not mesh_objects:
+        return None
+    
+    # Select all mesh objects
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in mesh_objects:
+        obj.select_set(True)
+    
+    bpy.context.view_layer.objects.active = mesh_objects[0]
+    
+    # Join all into one
+    bpy.ops.object.join()
+    
+    result = bpy.context.active_object
+    result.name = target_name
+    
+    # Optional: Add remesh modifier for manifold mesh
+    # remesh = result.modifiers.new(name="Remesh", type='REMESH')
+    # remesh.mode = 'VOXEL'
+    # remesh.voxel_size = 0.1  # Adjust for your scale
+    # bpy.ops.object.modifier_apply(modifier="Remesh")
+    
+    return result
+
+import compliant_mechanisms.linkage as linkage
+
+gate_collection = bpy.data.collections.new("GateCollection")
+bpy.context.scene.collection.children.link(gate_collection)
+
+linkage.create_linkage(gate_collection, (0, 0, 0), (40, 0, 0))
+linkage.create_linkage(gate_collection, (40, 0, 0), (20, 30, 0))
+linkage.create_linkage(gate_collection, (40, 0, 0), (40, -30, 0))
+
+linkage.create_linkage(gate_collection, (20, 30, 0), (20, -30, 0))
+
+linkage.create_linkage(gate_collection, (50, 50, 0), (80, 50, 0))
+linkage.create_linkage(gate_collection, (50, 100, 0), (80, 100, 0))
+linkage.create_linkage(gate_collection, (80, 100, 0), (80, 50, 0))
+linkage.create_linkage(gate_collection, (82.5, 75, 0), (130, 75, 0))
+linkage.create_linkage(gate_collection, (130, 75, 0), (130, 25, 0))
+linkage.create_linkage(gate_collection, (132.5, 50, 0), (150, 50, 0))
+linkage.create_linkage(gate_collection, (130, 25, 0), (200, 25, 0)) 
+
+linkage.create_segment(gate_collection, (70, 54,0), (70,96,0), 10)
+
+fast_union_all(target_name="UnionResult")
+
+
+bpy.ops.wm.save_as_mainfile(filepath="/tmp/compliant_mechanisms.blend")
+
 
 if __name__ == "__main__":
     main()
