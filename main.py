@@ -6,6 +6,7 @@ import bmesh
 from mathutils import Vector, Matrix
 import math
 
+
 class CompliantNANDMechanism:
     """
     Detailed compliant NAND gate for PETG printing.
@@ -434,18 +435,19 @@ def fast_union_all(target_name="UnionResult"):
     return result
 
 import compliant_mechanisms.linkage as linkage
+import compliant_mechanisms.constants as constants
 
 gate_collection = bpy.data.collections.new("GateCollection")
 bpy.context.scene.collection.children.link(gate_collection)
 
-linkage.create_linkage(gate_collection, (0, 0, 0), (40, 0, 0))
-linkage.create_linkage(gate_collection, (40, 0, 0), (20, 30, 0))
-linkage.create_linkage(gate_collection, (40, 0, 0), (40, -30, 0))
+#linkage.create_linkage(gate_collection, (0, 0, 0), (40, 0, 0))
+#linkage.create_linkage(gate_collection, (40, 0, 0), (20, 30, 0))
+#linkage.create_linkage(gate_collection, (40, 0, 0), (40, -30, 0))
 
-linkage.create_linkage(gate_collection, (20, 30, 0), (20, -30, 0))
+#linkage.create_linkage(gate_collection, (20, 30, 0), (20, -30, 0))
 
-linkage.create_linkage(gate_collection, (50, 50, 0), (80, 50, 0))
-linkage.create_linkage(gate_collection, (50, 100, 0), (80, 100, 0))
+linkage.create_input(gate_collection, (50, 50, 0), (80, 50, 0))
+linkage.create_input(gate_collection, (50, 100, 0), (80, 100, 0))
 linkage.create_linkage(gate_collection, (80, 100, 0), (80, 50, 0))
 linkage.create_linkage(gate_collection, (82.5, 75, 0), (130, 75, 0))
 linkage.create_linkage(gate_collection, (130, 75, 0), (130, 25, 0))
@@ -454,11 +456,45 @@ linkage.create_linkage(gate_collection, (130, 25, 0), (200, 25, 0))
 
 linkage.create_segment(gate_collection, (70, 54,0), (70,96,0), 10)
 
+linkage.create_segment(gate_collection, (65, 40, 0), end=(100, 40, 0), thickness=10)
+linkage.create_segment(gate_collection, (95, 40, 0), end=(95, 10, 0), thickness=10)
+linkage.create_segment(gate_collection, (90, 10, 0), end=(155, 10, 0), thickness=10)
+
+linkage.create_segment(gate_collection, (155, 5, 0), end=(155, 20, 0), thickness=10)
+linkage.create_segment(gate_collection, (155, 30, 0), end=(155, 115, 0), thickness=10)
+linkage.create_segment(gate_collection, (155, 110, 0), end=(65, 110, 0), thickness=10)
+
+linkage.create_segment(gate_collection, begin=(155, 15, constants.MECHANISM_HEIGHT), end=(155, 20, constants.MECHANISM_HEIGHT), thickness=10)
+linkage.create_segment(gate_collection, begin=(155, 18, constants.MECHANISM_HEIGHT + 2), end=(155, 23, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(155, 20, constants.MECHANISM_HEIGHT + 4), end=(155, 30, constants.MECHANISM_HEIGHT + 4), thickness=10)
+linkage.create_segment(gate_collection, begin=(155, 27, constants.MECHANISM_HEIGHT + 2), end=(155, 33, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(155, 31, constants.MECHANISM_HEIGHT), end=(155, 36, constants.MECHANISM_HEIGHT), thickness=10)
+
+linkage.create_segment(gate_collection, begin=(70, 40, constants.MECHANISM_HEIGHT), end=(70, 45, constants.MECHANISM_HEIGHT), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 43, constants.MECHANISM_HEIGHT + 2), end=(70, 48, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 45, constants.MECHANISM_HEIGHT + 4), end=(70, 55, constants.MECHANISM_HEIGHT + 4), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 52, constants.MECHANISM_HEIGHT + 2), end=(70, 58, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 56, constants.MECHANISM_HEIGHT), end=(70, 61, constants.MECHANISM_HEIGHT), thickness=10)
+
+linkage.create_segment(gate_collection, begin=(70, 90, constants.MECHANISM_HEIGHT), end=(70, 95, constants.MECHANISM_HEIGHT), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 93, constants.MECHANISM_HEIGHT + 2), end=(70, 98, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 95, constants.MECHANISM_HEIGHT + 4), end=(70, 105, constants.MECHANISM_HEIGHT + 4), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 102, constants.MECHANISM_HEIGHT + 2), end=(70, 108, constants.MECHANISM_HEIGHT + 2), thickness=10)
+linkage.create_segment(gate_collection, begin=(70, 106, constants.MECHANISM_HEIGHT), end=(70, 111, constants.MECHANISM_HEIGHT), thickness=10)
+
+
+
 fast_union_all(target_name="UnionResult")
 
 
 bpy.ops.wm.save_as_mainfile(filepath="/tmp/compliant_mechanisms.blend")
-
+bpy.ops.wm.stl_export(
+    filepath="/tmp/compliant_mechanisms.stl",
+    export_selected_objects=True,
+    global_scale=0.5,
+    apply_modifiers=True
+)
 
 if __name__ == "__main__":
     main()
+

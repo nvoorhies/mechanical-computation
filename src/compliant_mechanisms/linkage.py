@@ -37,6 +37,14 @@ def euler_angles_from_vector(vector):
     logger.log(logging.INFO, f"Euler angles: {euler_angles} from vector: {vector}")
     return euler_angles
 
+def create_input(collection, begin, end):
+    create_linkage(collection, begin, end)
+    bpy.ops.mesh.primitive_cylinder_add(
+        radius=constants.INPUT_WIDTH / 2,
+        depth=constants.MECHANISM_HEIGHT,
+        location=(begin[0], begin[1], begin[2] + constants.MECHANISM_HEIGHT/2),
+        rotation=(0, 0, 0))
+
 
 def create_linkage(collection, begin, end):
     mesh = bpy.data.meshes.new(f"{collection.name}_linkage")
