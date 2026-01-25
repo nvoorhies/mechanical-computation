@@ -449,10 +449,12 @@ bpy.context.scene.collection.children.link(gate_collection)
 linkage.create_input(gate_collection, (50, 50, 0), (80, 50, 0))
 linkage.create_input(gate_collection, (50, 100, 0), (80, 100, 0))
 linkage.create_linkage(gate_collection, (80, 100, 0), (80, 50, 0))
-linkage.create_linkage(gate_collection, (82.5, 75, 0), (130, 75, 0))
+
+linkage.create_linkage(gate_collection, (80, 75, 0), (130, 75, 0))
+
 linkage.create_linkage(gate_collection, (130, 75, 0), (130, 25, 0))
 linkage.create_linkage(gate_collection, (132.5, 50, 0), (150, 50, 0))
-linkage.create_linkage(gate_collection, (130, 25, 0), (200, 25, 0)) 
+linkage.create_input(gate_collection, end=(130, 25, 0), begin= (200, 25, 0)) 
 
 linkage.create_segment(gate_collection, (70, 54,0), (70,96,0), 10)
 
@@ -482,7 +484,7 @@ linkage.create_segment(gate_collection, begin=(70, 95, constants.MECHANISM_HEIGH
 linkage.create_segment(gate_collection, begin=(70, 102, constants.MECHANISM_HEIGHT + 2), end=(70, 108, constants.MECHANISM_HEIGHT + 2), thickness=10)
 linkage.create_segment(gate_collection, begin=(70, 106, constants.MECHANISM_HEIGHT), end=(70, 111, constants.MECHANISM_HEIGHT), thickness=10)
 
-
+linkage.create_serpentine_spring(gate_collection, begin=(132, 65, 0), end=(150, 65, 0), width=10, num_windings=3)
 
 fast_union_all(target_name="UnionResult")
 

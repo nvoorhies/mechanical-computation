@@ -88,7 +88,74 @@ def create_linkage(collection, begin, end):
     create_segment(collection, rigid_begin, rigid_end, constants.RIGID_WIDTH)
     create_segment(collection, rigid_end, end, constants.FLEX_WIDTH)
 
+def create_serpentine_spring(collection, begin, end, width, num_windings=5):
+    logger.log(logging.INFO, f"Creating serpentine spring from {begin} to {end}")
+    begin_arr = np.array(begin)
+    end_arr = np.array(end)
+    
+    vector = end_arr - begin_arr
+    length = np.linalg.norm(vector)
+    
+    if length < 1e-5:
+        return
+
+    direction = vector / length
+    
+    # Calculate perpendicular vector in XY plane
+    # Assuming Z is up (0,0,1)
+    up = np.array([0, 0, 1])
+    
+    # If direction is vertical, handle gracefully
+    if np.abs(np.dot(direction, up)) > 0.99:
+        perp = np.array([1, 0, 0])
+    else:
+        perp_raw = np.cross(up, direction)
+        perp = perp_raw / np.linalg.norm(perp_raw)
+        
+    # Calculate spacing
+    # We have num_windings full transverse segments (crossings)
+    # And num_windings + 1 internal axial segments
+    # And 2 half-length axial segments at ends
+    step = length / (num_windings + 2)
+    
+    current_pos = begin_arr
+    
+    # 1. Start Axial (Half segment)
+    p_axial_start = current_pos + direction * (step / 2)
+    create_segment(collection, current_pos, p_axial_start, constants.FLEX_WIDTH)
+    current_pos = p_axial_start
+    
+    # 2. Out (Transverse, half width)
+    side_direction = 1 
+    p_out = current_pos + perp * (width / 2 * side_direction)
+    create_segment(collection, current_pos, p_out, constants.FLEX_WIDTH)
+    current_pos = p_out
+    
+    # 3. Windings
+    for _ in range(num_windings):
+        # Axial segment
+        p_next_axial = current_pos + direction * step
+        create_segment(collection, current_pos, p_next_axial, constants.FLEX_WIDTH)
+        current_pos = p_next_axial
+        
+        # Transverse segment (full width)
+        side_direction *= -1
+        p_next_side = current_pos + perp * (width * side_direction)
+        create_segment(collection, current_pos, p_next_side, constants.FLEX_WIDTH)
+        current_pos = p_next_side
+        
+    # 4. Final Axial (after last crossing)
+    p_pre_in_axial = current_pos + direction * step
+    create_segment(collection, current_pos, p_pre_in_axial, constants.FLEX_WIDTH)
+    current_pos = p_pre_in_axial
+    
+    # 5. In (Transverse, half width)
+    p_in = current_pos - perp * (width / 2 * side_direction)
+    create_segment(collection, current_pos, p_in, constants.FLEX_WIDTH)
+    current_pos = p_in
+    
+    # 6. End Axial (Half segment)
+    create_segment(collection, current_pos, end_arr, constants.FLEX_WIDTH)
+
 
         
-
-

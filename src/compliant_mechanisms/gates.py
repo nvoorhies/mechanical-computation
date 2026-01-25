@@ -12,7 +12,9 @@ def create_NAND_gate():
     create_input(gate_collection, (50, 50, 0), (80, 50, 0))
     create_input(gate_collection, (50, 100, 0), (80, 100, 0))
     create_linkage(gate_collection, (80, 100, 0), (80, 50, 0))
-    create_linkage(gate_collection, (82.5, 75, 0), (130, 75, 0))
+    create_linkage(gate_collection, (80, 100, 0), (130, 75, 0))
+
+    create_linkage(gate_collection, (80, 50, 0), (130, 75, 0))
     create_linkage(gate_collection, (130, 75, 0), (130, 25, 0))
     create_linkage(gate_collection, (132.5, 50, 0), (150, 50, 0))
     create_linkage(gate_collection, (130, 25, 0), (200, 25, 0)) 
