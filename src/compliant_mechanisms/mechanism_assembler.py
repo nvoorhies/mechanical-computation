@@ -10,16 +10,17 @@ from mathutils import Vector
 
 class MechanismAssembler:
     """Compose linkages, walls, and nodes into complete mechanisms"""
-    
+
     def __init__(self, builder):
         """
         Initialize assembler.
-        
+
         Args:
             builder: LinkageBuilder instance to use for creating parts
         """
         self.builder = builder
         self.parts = []
+        self._part_metadata: list[dict] = []
         
     def add_linkage(self, length, start_pos, direction, name="Linkage"):
         """
@@ -36,6 +37,13 @@ class MechanismAssembler:
         """
         linkage = self.builder.create_linkage(length, start_pos, direction, name)
         self.parts.append(linkage)
+        self._part_metadata.append({
+            "kind": "linkage",
+            "name": name,
+            "length": length,
+            "start_pos": Vector(start_pos),
+            "direction": Vector(direction),
+        })
         return linkage
     
     def add_wall(self, pos, width, height, thickness, normal, name="Wall"):
@@ -55,6 +63,15 @@ class MechanismAssembler:
         """
         wall = self.builder.create_wall(pos, width, height, thickness, normal, name)
         self.parts.append(wall)
+        self._part_metadata.append({
+            "kind": "wall",
+            "name": name,
+            "pos": Vector(pos),
+            "width": width,
+            "height": height,
+            "thickness": thickness,
+            "normal": Vector(normal),
+        })
         return wall
     
     def add_node(self, pos, radius=None, name="Node"):
@@ -71,6 +88,12 @@ class MechanismAssembler:
         """
         node = self.builder.create_connector_node(pos, radius, name)
         self.parts.append(node)
+        self._part_metadata.append({
+            "kind": "node",
+            "name": name,
+            "pos": Vector(pos),
+            "radius": radius,
+        })
         return node
     
     def add_custom_part(self, obj):
@@ -185,6 +208,43 @@ class MechanismAssembler:
                 max_corner.z = max(max_corner.z, world_corner.z)
         
         return (min_corner, max_corner)
+
+    def to_circuit_graph(self):
+        """
+        Convert the assembler's accumulated parts into a CircuitGraph.
+
+        Uses _part_metadata recorded during add_* calls to reconstruct
+        the circuit topology without re-inspecting Blender objects.
+
+        Returns:
+            CircuitGraph instance
+        """
+        from .circuit_graph import CircuitGraphBuilder
+
+        gb = CircuitGraphBuilder()
+
+        for meta in self._part_metadata:
+            kind = meta["kind"]
+            name = meta["name"]
+
+            if kind == "wall":
+                gb.add_wall(
+                    name=name,
+                    pos=meta["pos"],
+                    width=meta["width"],
+                    height=meta["height"],
+                    thickness=meta["thickness"],
+                    normal=meta["normal"],
+                )
+            elif kind == "linkage":
+                start = meta["start_pos"]
+                direction = meta["direction"].normalized()
+                end = start + direction * meta["length"]
+                gb.add_linkage(name=name, begin=start, end=end)
+            elif kind == "node":
+                gb.add_node(name=name, pos=meta["pos"])
+
+        return gb.build()
 
 
 def create_simple_lever(builder=None):
